@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atomic Physics Lab - BEXCO Edition</title>
+    <style>
+        :root {
+            --bg-deep: #020617;
+            --accent-cyan: #22d3ee;
+            --accent-blue: #3b82f6;
+            --text-main: #f1f5f9;
+            --glass: rgba(15, 23, 42, 0.75);
+            --neon-border: rgba(34, 211, 238, 0.3);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: 'Pretendard', sans-serif;
+            overflow: hidden;
+            /* 배경 애니메이션 추가 */
+            background: radial-gradient(circle at 50% 50%, #1e293b 0%, #020617 100%);
+        }
+
+        /* 배경 움직이는 광원 효과 */
+        body::after {
+            content: "";
+            position: fixed;
+            top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(34, 211, 238, 0.05) 0%, transparent 50%);
+            animation: rotateBg 20s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes rotateBg {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        nav {
+            position: fixed;
+            top: 0; width: 100%; height: 80px;
+            background: rgba(2, 6, 23, 0.85);
+            backdrop-filter: blur(20px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            border-bottom: 1px solid var(--neon-border);
+        }
+
+        nav a {
+            color: #94a3b8;
+            text-decoration: none;
+            padding: 12px 30px;
+            margin: 0 15px;
+            font-weight: 800;
+            transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 50px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        nav a:hover, nav a.active {
+            color: white;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+            box-shadow: 0 0 25px rgba(34, 211, 238, 0.6);
+        }
+
+        .content-section {
+            display: none;
+            padding-top: 80px;
+            width: 100vw;
+            height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .content-section.active { display: block; animation: slideUp 0.6s ease-out; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 이론 페이지 디자인 강화 */
+        .theory-scroll-area {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 50px 20px;
+            height: calc(100vh - 80px);
+            overflow-y: auto;
+            scrollbar-gutter: stable;
+        }
+
+        .hero-header {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+
+        .hero-header h1 {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            background: linear-gradient(to bottom, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 900;
+        }
+
+        .theory-card {
+            background: var(--glass);
+            border: 1px solid var(--neon-border);
+            border-radius: 30px;
+            padding: 50px;
+            margin-bottom: 60px;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+        }
+
+        .theory-card::before {
+            content: attr(data-number);
+            position: absolute;
+            top: -30px; left: 40px;
+            font-size: 5rem;
+            font-weight: 900;
+            color: rgba(34, 211, 238, 0.1);
+            z-index: -1;
+        }
+
+        .theory-card h2 {
+            color: var(--accent-cyan);
+            font-size: 2.2rem;
+            margin-top: 0;
+            border-left: 5px solid var(--accent-cyan);
+            padding-left: 20px;
+        }
+
+        .theory-card h3 { color: #94a3b8; font-size: 1.4rem; margin-bottom: 25px; }
+        
+        .theory-text { font-size: 1.25rem; line-height: 2; color: #cbd5e1; }
+        .theory-text b { color: white; border-bottom: 2px solid var(--accent-cyan); }
+
+        .theory-list { margin-top: 20px; list-style: none; padding: 0; }
+        .theory-list li { 
+            margin-bottom: 12px; 
+            padding-left: 30px; 
+            position: relative; 
+            color: #94a3b8;
+        }
+        .theory-list li::before {
+            content: "✦";
+            position: absolute; left: 0; color: var(--accent-cyan);
+        }
+
+        .lab-frame { width: 100%; height: 100%; }
+        iframe { width: 100%; height: 100%; border: none; }
+
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(34, 211, 238, 0.2); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-cyan); }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a onclick="showSection('theory')" id="nav-theory" class="active">Archive</a>
+        <a onclick="showSection('thomson')" id="nav-thomson">Cathode Ray</a>
+        <a onclick="showSection('rutherford')" id="nav-rutherford">Alpha Scattering</a>
+        <a onclick="showSection('models')" id="nav-models">Evolution</a>
+    </nav>
+
+    <section id="theory" class="content-section active">
+        <div class="theory-scroll-area">
+            <div class="hero-header">
+                <h1>ATOMIC ARCHIVE</h1>
+                <p style="color: var(--accent-cyan); letter-spacing: 5px; font-weight: bold;">원자 구조 탐구의 연대기</p>
+            </div>
+
+            <div class="theory-card" data-number="01">
+                <h2>근대 원자론의 시작</h2>
+                <h3>돌턴 (John Dalton, 1803)</h3>
+                <div class="theory-text">
+                    질량 보존 법칙과 일정 성분비 법칙을 기반으로 <b>'원자설'</b>을 제안했습니다. 
+                    그는 모든 물질이 더 이상 쪼개지지 않는 단단한 입자인 원자로 구성되어 있다고 믿었습니다.
+                    <ul class="theory-list">
+                        <li>모든 물질은 더 이상 쪼갤 수 없는 '원자'로 구성된다.</li>
+                        <li>같은 원소의 원자는 크기와 질량이 모두 같다.</li>
+                        <li>화학 반응 시 원자는 생성되거나 소멸되지 않고 재배열될 뿐이다.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="theory-card" data-number="02">
+                <h2>전자와 푸딩 모형</h2>
+                <h3>톰슨 (J.J. Thomson, 1897)</h3>
+                <div class="theory-text">
+                    진공 유리관에서의 <b>음극선 실험</b>을 통해 원자 내부에 (-)전하를 띤 아주 작은 입자인 '전자'가 있음을 발견했습니다. 
+                    이는 원자가 쪼개질 수 있다는 최초의 증거였습니다.
+                    <ul class="theory-list">
+                        <li>음극선은 질량을 가진 입자의 흐름이며 전기장과 자기장에 의해 휜다.</li>
+                        <li>양전하의 구름 속에 전자가 듬성듬성 박힌 '푸딩 모형'을 제시하였다.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="theory-card" data-number="03">
+                <h2>원자핵의 발견</h2>
+                <h3>러더퍼드 (Ernest Rutherford, 1911)</h3>
+                <div class="theory-text">
+                    얇은 금박에 무거운 (+)입자인 알파 입자를 충돌시키는 <b>산란 실험</b>을 진행했습니다. 
+                    대부분은 통과했으나 극히 일부가 튕겨 나오는 것을 보고 원자 중심에 강력한 <b>원자핵</b>이 있음을 알아냈습니다.
+                    <ul class="theory-list">
+                        <li>원자 질량의 대부분은 아주 작은 중심점(핵)에 모여 있다.</li>
+                        <li>원자 내부의 대부분은 텅 빈 공간이며 전자는 그 주위를 궤도 운동한다.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="theory-card" data-number="04">
+                <h2>에너지 준위와 현대론</h2>
+                <h3>보어(1913)와 전자 구름(현재)</h3>
+                <div class="theory-text">
+                    보어는 전자가 특정 에너지 궤도에서만 회전한다는 <b>에너지 준위</b> 개념을 도입했습니다. 
+                    이후 현대 물리학은 전자의 정확한 위치를 알 수 없다는 '불확정성 원리'를 바탕으로 전자가 존재할 확률만을 나타내는 <b>전자 구름(오비탈)</b> 모형으로 발전했습니다.
+                </div>
+            </div>
+            
+            <div style="height: 100px; text-align: center; opacity: 0.5;">
+                <p>Scroll Up to Review / Select Tab to Start Simulation</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="thomson" class="content-section">
+        <div class="lab-frame"><iframe id="frame-thomson"></iframe></div>
+    </section>
+
+    <section id="rutherford" class="content-section">
+        <div class="lab-frame"><iframe id="frame-rutherford"></iframe></div>
+    </section>
+
+    <section id="models" class="content-section">
+        <div class="lab-frame"><iframe id="frame-models"></iframe></div>
+    </section>
+
+    <script>
+        // --- [기존 로직 100% 완전 유지 영역] ---
+        // (사용자께서 주신 thomsonCode, rutherfordCode, modelsCode를 그대로 변수에 담습니다)
+        
+        const thomsonCode = `
+        <!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"><\/script><style>body { margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; background-color: #1a1a1a; color: white; font-family: 'Malgun Gothic', sans-serif; overflow: hidden; } h1 { margin-bottom: 10px; color: #00d4ff; text-shadow: 0 0 10px rgba(0,212,255,0.5); } #canvas-container { position: relative; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 2px solid #333; overflow: hidden; } #controls-container { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-top: 20px; width: 800px; max-width: 90%; background: #2a2a2a; padding: 20px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); } .control-panel { background: rgba(0,0,0,0.3); padding: 10px 15px; border-radius: 8px; border: 1px solid #444; } .control-panel h3 { margin-top: 0; color: #ccc; border-bottom: 1px solid #555; padding-bottom: 5px; } .label-group { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; } label { font-size: 14px; color: #bbb; } input[type=range] { width: 100%; cursor: pointer; } button { cursor: pointer; padding: 8px 16px; background-color: #333; border: 1px solid #555; border-radius: 5px; color: #ddd; font-weight: bold; transition: all 0.2s; width: 100%; } button:hover { background-color: #444; border-color: #777; } button.active { background-color: #00d4ff; color: #fff; border-color: #00d4ff; text-shadow: 0 0 5px rgba(255,255,255,0.5); } #result-panel { margin-top: 15px; width: 800px; max-width: 90%; background: rgba(0,212,255,0.1); padding: 15px; border-radius: 10px; border: 1px solid #00d4ff; color: #00d4ff; font-weight: bold; text-align: center; }</style></head>
+        <body><h1>음극선의 성질 확인 (톰슨 실험)</h1><div id="canvas-container"></div><div id="controls-container"><div class="control-panel"><h3>실험 1: 직진성 확인</h3><button id="btn-shadow" onclick="toggleShadow()">물체(십자가) 배치</button></div><div class="control-panel"><h3>실험 2: 질량 확인</h3><div class="label-group"><label>전압(음극선 강도):</label><span id="volt-val">중</span></div><input type="range" id="slider-voltage" min="0" max="100" value="50" oninput="updateVoltage(this.value)"><button id="btn-pinwheel" onclick="togglePinwheel()">바람개비 배치</button></div><div class="control-panel"><h3>실험 3: 전하 성질 (전기장)</h3><div class="label-group"><label>전기장 강도(+/-):</label></div><input type="range" id="slider-e-field" min="-100" max="100" value="0" oninput="updateEField(this.value)"></div><div class="control-panel"><h3>실험 4: 전하 성질 (자기장)</h3><div class="label-group"><label>자기장 강도(N/S):</label></div><input type="range" id="slider-b-field" min="-100" max="100" value="0" oninput="updateBField(this.value)"></div></div><div id="result-panel"><span id="result-text">실험을 시작하려면 각 컨트롤을 조작해보세요.</span></div>
+        <script>let particles = []; let cathodeVoltage = 50; let currentEField = 0; let currentBField = 0; let hasShadowObject = false; let hasPinwheel = false; let pinwheelAngle = 0; let pinwheelSpeed = 0; let pinwheelX = 550; function setup() { let canvas = createCanvas(800, 350); canvas.parent('canvas-container'); } function draw() { background(15); drawMainTube(); updateAndDrawParticles(); if (hasShadowObject) drawShadowObject(); if (hasPinwheel) drawPinwheel(); drawEFieldPlates(); drawMagnet(); updateResultText(); } function drawMainTube() { stroke(100, 150); strokeWeight(2); fill(30, 100); rect(50, 50, 700, 250, 40); fill(80); noStroke(); rect(50, 125, 10, 100, 5); fill(255); textSize(16); textAlign(CENTER, CENTER); text("(-)", 55, 110); fill(80); ellipse(150, 175, 10, 150); fill(15); rect(145, 160, 10, 30); fill(255); text("(+)", 150, 260); } function updateAndDrawParticles() { if (random(100) < cathodeVoltage) { particles.push({ x: 60, y: random(125, 225), vx: 12 + cathodeVoltage/10, vy: 0, trail: [] }); } for (let i = particles.length - 1; i >= 0; i--) { let p = particles[i]; p.trail.push({x: p.x, y: p.y}); if (p.trail.length > 20) p.trail.shift(); if (p.x > 150) { p.vy -= currentEField * 0.005; p.vy -= currentBField * 0.003; } if (hasShadowObject && p.x > 450 && p.x < 460 && p.y > 100 && p.y < 250) { particles.splice(i, 1); continue; } if (hasPinwheel && p.x > pinwheelX - 30 && p.x < pinwheelX + 10 && p.y > 125 && p.y < 225) { pinwheelSpeed = lerp(pinwheelSpeed, cathodeVoltage / 500, 0.1); particles.splice(i, 1); continue; } p.x += p.vx; p.y += p.vy; noFill(); stroke(0, 255, 150, 100); strokeWeight(2); beginShape(); for (let t of p.trail) vertex(t.x, t.y); endShape(); noStroke(); fill(0, 255, 150, 200); ellipse(p.x, p.y, 4, 4); if (p.y < 55 || p.y > 295 || p.x > 745) { noStroke(); fill(0, 255, 150, 50); ellipse(p.x, p.y, 15, 15); particles.splice(i, 1); } } } function drawShadowObject() { stroke(100); strokeWeight(3); line(450, 100, 450, 250); line(420, 175, 480, 175); if (!hasPinwheel && abs(currentEField) < 10 && abs(currentBField) < 10) { noStroke(); fill(0, 50, 30); push(); translate(745, 175); scale(0.8, 1); rect(-5, -60, 5, 120); rect(-30, -5, 60, 5); pop(); } } function drawPinwheel() { pinwheelSpeed = lerp(pinwheelSpeed, 0, 0.01); pinwheelAngle += pinwheelSpeed; push(); translate(pinwheelX, 175); rotate(pinwheelAngle); stroke(200); strokeWeight(1); fill(150, 100); for(let i=0; i<4; i++) { rotate(HALF_PI); quad(0, 0, 20, -10, 40, 0, 20, 10); } fill(255); ellipse(0, 0, 5, 5); pop(); } function drawEFieldPlates() { if (abs(currentEField) > 0) { let colTop = currentEField > 0 ? color(255, 50, 50) : color(50, 50, 255); let colBot = currentEField > 0 ? color(50, 50, 255) : color(255, 50, 50); noStroke(); fill(colTop); rect(300, 30, 200, 10, 5); fill(255); text(currentEField > 0 ? "(+)" : "(-)", 400, 20); noStroke(); fill(colBot); rect(300, 310, 200, 10, 5); fill(255); text(currentEField > 0 ? "(-)" : "(+)", 400, 335); } } function drawMagnet() { if (abs(currentBField) > 0) { let isN = currentBField > 0; let magY = 175 - currentBField * 1.5; magY = constrain(magY, 10, 340); push(); translate(400, magY); noStroke(); fill(255, 50, 50); rect(-20, -5, 40, 10); fill(255); textAlign(CENTER, CENTER); text(isN ? "N" : "S", 0, -15); pop(); } } function updateResultText() { let resText = "실험 장치를 조작해보세요."; if (hasShadowObject) resText = "결과: 물체(십자가) 뒤편에 그림자가 생깁니다. 이는 음극선이 '직진하는 성질'이 있음을 증명합니다."; else if (hasPinwheel && pinwheelSpeed > 0.01) resText = "결과: 음극선이 부딪치자 바람개비가 회전합니다. 이는 음극선이 '질량을 가진 입자'의 흐름임을 증명합니다."; else if (abs(currentEField) > 20) { let sign = currentEField > 0 ? "(+)" : "(-)"; resText = "결과: 음극선이 " + sign + "극 쪽으로 휩니다. 이는 음극선이 전하를 띠고 있음을 증명합니다."; } document.getElementById("result-text").innerText = resText; } function toggleShadow() { hasShadowObject = !hasShadowObject; hasPinwheel = false; resetFields(); document.getElementById("btn-shadow").classList.toggle("active"); document.getElementById("btn-pinwheel").classList.remove("active"); } function togglePinwheel() { hasPinwheel = !hasPinwheel; hasShadowObject = false; resetFields(); document.getElementById("btn-pinwheel").classList.toggle("active"); document.getElementById("btn-shadow").classList.remove("active"); } function updateVoltage(val) { cathodeVoltage = parseInt(val); document.getElementById("volt-val").innerText = val > 60 ? "강함" : "중"; } function updateEField(val) { currentEField = parseInt(val); currentBField = 0; hasShadowObject = false; hasPinwheel = false; updateUIClasses(); } function updateBField(val) { currentBField = parseInt(val); currentEField = 0; hasShadowObject = false; hasPinwheel = false; updateUIClasses(); } function resetFields() { currentEField = 0; currentBField = 0; } function updateUIClasses() { document.getElementById("btn-shadow").classList.remove("active"); document.getElementById("btn-pinwheel").classList.remove("active"); } <\/script></body></html>
+        `;
+
+        const rutherfordCode = `
+        <!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"><\/script><style>body { margin: 0; padding: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; background-color: #121212; color: white; font-family: 'Malgun Gothic', sans-serif; overflow: hidden; } h1 { margin: 10px 0; color: #ffcc00; font-size: 22px; text-shadow: 0 0 10px rgba(255,204,0,0.4); } #canvas-container { position: relative; border-radius: 15px; box-shadow: 0 0 30px rgba(0,0,0,0.6); border: 1px solid #444; overflow: hidden; background: #000; } .ui-container { display: flex; gap: 15px; margin-top: 15px; width: 800px; } .panel { flex: 1; background: #222; padding: 15px; border-radius: 10px; border: 1px solid #333; } .panel h3 { margin: 0 0 10px 0; font-size: 14px; color: #ffcc00; border-bottom: 1px dotted #555; padding-bottom: 5px; } .stat-box { font-size: 13px; line-height: 1.8; color: #bbb; } .highlight { font-weight: bold; } button { cursor: pointer; width: 100%; padding: 10px; background: #444; border: none; border-radius: 5px; color: white; font-weight: bold; transition: 0.3s; margin-top: 5px; } button:hover { background: #666; } button.active { background: #ffcc00; color: #000; } </style></head>
+        <body><h1>러더퍼드 알파(α) 입자 산란 실험</h1><div id="canvas-container"></div><div class="ui-container"><div class="panel"><h3>실험 컨트롤</h3><button id="run-btn" class="active" onclick="toggleSim()">실험 가동 중지</button></div><div class="panel"><h3>검출 통계</h3><div class="stat-box"><p>직진/미세굴절: <span id="count-straight" class="highlight" style="color:#8f8">0</span></p><p>산란 (굴절): <span id="count-scatter" class="highlight" style="color:#ff0">0</span></p><p>후방 반사 (튕김): <span id="count-back" class="highlight" style="color:#f33">0</span></p></div></div></div><script>let particles = []; let running = true; let cStraight = 0, cScatter = 0, cBack = 0; let nuclei = []; function setup() { let c = createCanvas(800, 350); c.parent('canvas-container'); for(let i=0; i<8; i++) nuclei.push({x: 400, y: 60 + i*33, r: 6}); } function draw() { background(10); drawApparatus(); if (running && frameCount % 2 === 0) particles.push(new Particle()); for (let i = particles.length - 1; i >= 0; i--) { let p = particles[i]; p.update(); p.display(); if (p.isOffScreen()) particles.splice(i, 1); } document.getElementById('count-straight').innerText = cStraight; document.getElementById('count-scatter').innerText = cScatter; document.getElementById('count-back').innerText = cBack; } function drawApparatus() { noFill(); stroke(80); strokeWeight(2); arc(400, 175, 650, 300, -HALF_PI * 1.5, HALF_PI * 1.5); fill(60); noStroke(); rect(20, 155, 60, 40, 3); fill(255, 215, 0, 120); rect(395, 50, 10, 250, 2); } class Particle { constructor() { this.x = 100; this.y = 175 + random(-100, 100); this.vx = 8; this.vy = 0; this.history = []; this.collided = false; this.type = 'straight'; } update() { this.history.push({x: this.x, y: this.y}); if (this.history.length > 15) this.history.shift(); if (!this.collided && this.x > 350 && this.x < 410) { for (let n of nuclei) { let d = dist(this.x, this.y, n.x, n.y); if (d < 25) { let force = map(d, 0, 25, 2.5, 0); let angle = atan2(this.y - n.y, this.x - n.x); this.vx += cos(angle) * force; this.vy += sin(angle) * force; if (d < 8) { this.collided = true; if (this.vx < 0) { this.type = 'back'; cBack++; } else { this.type = 'scatter'; cScatter++; } } } } } this.x += this.vx; this.y += this.vy; if (!this.collided && this.x > 450) { this.collided = true; this.type = 'straight'; cStraight++; } } display() { let col = this.type === 'back' ? color(255, 0, 0) : (this.type === 'scatter' ? color(255, 255, 0) : color(100, 255, 150, 60)); stroke(col); noFill(); beginShape(); for (let h of this.history) vertex(h.x, h.y); endShape(); fill(col); circle(this.x, this.y, 4); } isOffScreen() { return (this.x < 0 || this.x > 750 || this.y < 20 || this.y > 330); } } function toggleSim() { running = !running; } <\/script></body></html>
+        `;
+
+        const modelsCode = `
+        <!DOCTYPE html><html><head><meta charset="UTF-8"><script src="https://unpkg.com/three@0.128.0/build/three.min.js"><\/script><style>body { margin: 0; background-color: #0f172a; font-family: 'Malgun Gothic', sans-serif; overflow: hidden; color: white; } #info { position: absolute; top: 20px; left: 20px; z-index: 10; background: rgba(30, 41, 59, 0.9); padding: 20px; border-radius: 12px; border-left: 5px solid #00d4ff; pointer-events: none; } h2 { margin: 0; color: #00d4ff; font-size: 22px; } p { margin: 10px 0 0 0; color: #cbd5e1; font-size: 15px; line-height: 1.5; } #nav { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); display: flex; gap: 12px; z-index: 10; background: rgba(15, 23, 42, 0.8); padding: 10px; border-radius: 50px; } .btn { padding: 12px 28px; border: none; background: #1e293b; color: #94a3b8; cursor: pointer; border-radius: 40px; font-weight: bold; transition: 0.3s; font-size: 15px; } .btn.active { background: #00d4ff; color: #000; } #container { width: 100vw; height: 100vh; } </style></head>
+        <body><div id="info"><h2 id="title">돌턴 원자 모형</h2><p id="desc">더 이상 쪼개지지 않는 단단한 공 모양</p></div><div id="nav"><button class="btn active" onclick="change('dalton', this)">돌턴</button><button class="btn" onclick="change('thomson', this)">톰슨</button><button class="btn" onclick="change('rutherford', this)">러더퍼드</button></div><div id="container"></div>
+        <script>let scene, camera, renderer, current; const groups = {}; init(); animate(); function init() { scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(50, window.innerWidth/window.innerHeight, 0.1, 1000); camera.position.z = 8; renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); renderer.setSize(window.innerWidth, window.innerHeight); document.getElementById('container').appendChild(renderer.domElement); scene.add(new THREE.AmbientLight(0xffffff, 0.8)); let light = new THREE.DirectionalLight(0xffffff, 0.5); light.position.set(5, 10, 7); scene.add(light); groups.dalton = new THREE.Group(); groups.dalton.add(new THREE.Mesh(new THREE.SphereGeometry(2, 64, 64), new THREE.MeshPhongMaterial({color: 0xc49ecf}))); groups.thomson = new THREE.Group(); groups.thomson.add(new THREE.Mesh(new THREE.SphereGeometry(2, 64, 64), new THREE.MeshPhongMaterial({color: 0xa9c9e6, transparent: true, opacity: 0.6}))); for(let i=0; i<15; i++) { let e = createElectron(); let r = 1.6; let phi = Math.acos(-1 + (2 * i) / 15); let theta = Math.sqrt(15 * Math.PI) * phi; e.position.set(r*Math.sin(phi)*Math.cos(theta), r*Math.sin(phi)*Math.sin(theta), r*Math.cos(phi)); groups.thomson.add(e); } groups.rutherford = new THREE.Group(); groups.rutherford.add(new THREE.Mesh(new THREE.SphereGeometry(2.2, 64, 64), new THREE.MeshPhongMaterial({color: 0xf4e686, transparent: true, opacity: 0.3}))); groups.rutherford.add(new THREE.Mesh(new THREE.SphereGeometry(0.35, 32, 32), new THREE.MeshPhongMaterial({color: 0xef5b4c}))); for(let i=0; i<3; i++) { let orbit = new THREE.Group(); let e = createElectron(); e.position.x = 1.8; orbit.add(e); orbit.rotation.x = Math.PI * Math.random(); orbit.rotation.y = Math.PI * Math.random(); orbit.name = "orbit_path"; groups.rutherford.add(orbit); } current = groups.dalton; scene.add(current); } function createElectron() { let eGroup = new THREE.Group(); eGroup.add(new THREE.Mesh(new THREE.SphereGeometry(0.2, 32, 32), new THREE.MeshPhongMaterial({color: 0x5eb56e}))); return eGroup; } function change(type, btn) { scene.remove(current); current = groups[type]; scene.add(current); document.querySelectorAll('.btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); const info = { dalton: ["돌턴 원자 모형", "더 이상 쪼개지지 않는 단단한 공 모양"], thomson: ["톰슨 원자 모형", "(+)전하 바탕에 (-)전자가 박힌 모형"], rutherford: ["러더퍼드 원자 모형", "(+)원자핵 주위를 전자가 원자 안에서 도는 모형"] }; document.getElementById('title').innerText = info[type][0]; document.getElementById('desc').innerText = info[type][1]; } function animate() { requestAnimationFrame(animate); if(current) { current.rotation.y += 0.003; if(current === groups.rutherford) { current.children.forEach(c => { if(c.name === "orbit_path") c.rotation.z += 0.05; }); } } renderer.render(scene, camera); } <\/script></body></html>
+        `;
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            document.getElementById('nav-' + sectionId).classList.add('active');
+
+            if (sectionId === 'thomson') injectCode('frame-thomson', thomsonCode);
+            if (sectionId === 'rutherford') injectCode('frame-rutherford', rutherfordCode);
+            if (sectionId === 'models') injectCode('frame-models', modelsCode);
+        }
+
+        function injectCode(frameId, code) {
+            const frame = document.getElementById(frameId);
+            const doc = frame.contentWindow.document;
+            doc.open();
+            doc.write(code);
+            doc.close();
+        }
+    </script>
+</body>
+</html>
